@@ -852,6 +852,19 @@ function piceStock(id){
   const b = num(((invSaved.skladiste && invSaved.skladiste.entries) || {})[id]);
   return {a, b, total: (a==null && b==null) ? null : (a||0)+(b||0)};
 }
+function stockPill(id){
+  const st = piceStock(id);
+  const t = st.total===null ? 'nema inventure' : `šank ${fmtNum(st.a)} · skl. ${fmtNum(st.b)}`;
+  return `<span class="store-pill" style="background:var(--surface-2); color:var(--text); margin-left:4px;">📊 ${t}</span>`;
+}
+function ticketStock(it){
+  if(it.type!=='pice') return '';
+  const c = piceCatalog.find(x=>x.id===it.catId);
+  if(!c) return '';
+  const st = piceStock(c.id);
+  const t = st.total===null ? 'nema inventure' : `na stanju: šank ${fmtNum(st.a)} · skl. ${fmtNum(st.b)}`;
+  return `<div class="ticket-sub" style="color:var(--blue);">📊 ${t}</div>`;
+}
 function piceStockHTML(c){
   const st = piceStock(c.id);
   if(st.total===null) return `<div class="stock-box"><div class="stock-label">na stanju</div><div class="stock-num none">–</div><div class="stock-sub">nema inventure</div></div>`;
@@ -1994,6 +2007,7 @@ function renderAdminTicket(it){
         <div style="min-width:0;">
           <div class="ticket-name">${esc(it.name)} <span style="color:var(--text-dim); font-weight:400;">${esc(qtyLabel(it))}</span></div>
           <div class="ticket-sub">${it.type==='hrana' ? esc(it.store) : esc(itemCategory(it))}</div>
+          ${ticketStock(it)}
           ${it.note?`<div class="ticket-note">“${esc(it.note)}”</div>`:''}
         </div>
       </div>
@@ -2467,6 +2481,7 @@ function renderManagePiceList(el){
         <span class="store-pill">${esc(piceCategory(c))}</span>
         ${c.minStock!=null ? `<span class="store-pill" style="background:var(--blue-dim); color:var(--blue); margin-left:4px;">min ${fmtNum(c.minStock)}${c.targetStock!=null ? ' → '+fmtNum(c.targetStock) : ''}</span>` : ''}
         ${packOf(c)>1 ? `<span class="store-pill" style="background:var(--surface-2); color:var(--text-dim); margin-left:4px;">${esc((c.packName||'paket')+' '+c.pack)}</span>` : ''}
+      ${stockPill(c.id)}
       </div>
       <div class="row-actions">
         <button data-edit="${c.id}">✎</button>
